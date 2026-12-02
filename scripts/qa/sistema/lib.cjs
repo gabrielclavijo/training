@@ -163,6 +163,10 @@ function makeUser(persona, page) {
       if (axe && AxeBuilder && !seenAxe.has(key)) {
         seenAxe.add(key)
         try {
+          // Los colores se miden al terminar las animaciones de entrada (no a mitad de un desvanecido)
+          await page
+            .evaluate(() => Promise.race([Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))), new Promise((r) => setTimeout(r, 2000))]))
+            .catch(() => null)
           const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
           for (const v of res.violations)
             ux(

@@ -114,7 +114,7 @@ function deportologo(caso) {
   for (let i = 1; i < v.weeks.length; i++) {
     const a = v.weeks[i - 1]
     const b = v.weeks[i]
-    if (a.full && ['base', 'build'].includes(a.phase) && ['base', 'build'].includes(b.phase) && a.minutes > 60 && b.minutes > a.minutes * 1.2)
+    if (a.full && !a.pausa && !b.pausa && ['base', 'build'].includes(a.phase) && ['base', 'build'].includes(b.phase) && a.minutes > 60 && b.minutes > a.minutes * 1.2)
       r({
         categoria: 'contenido',
         severidad: 'alta',
@@ -252,7 +252,7 @@ function entrenador(caso) {
         obtenido: `${ref} → ${b.long} min (${b.weekStart})`,
       })
   }
-  for (const w of v.weeks.filter((w) => w.full && w.days <= 4 && w.endurance >= 2))
+  for (const w of v.weeks.filter((w) => w.full && !w.pausa && w.days <= 4 && w.endurance >= 2))
     if (w.quality / w.endurance > 0.4) {
       r({
         categoria: 'contenido',

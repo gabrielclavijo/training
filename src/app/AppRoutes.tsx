@@ -11,10 +11,20 @@ import { HomePage } from '../features/dashboard/HomePage'
 import { PrivacyPage } from '../features/legal/PrivacyPage'
 import { DisclaimerGate, DisclaimerPage } from '../features/legal/Disclaimer'
 import { Layout } from './Layout'
+import { ErrorBoundary } from './ErrorBoundary'
+import { isChunkError, reloadOnceForNewVersion } from './staleBundle'
 
 // Pantallas cargadas bajo demanda para que la primera carga en celular sea liviana
+// Si el archivo de la pantalla ya no existe (se publicó una versión nueva), se recarga la app una vez
 const lazyPage = <T extends Record<string, unknown>>(loader: () => Promise<T>, name: keyof T) =>
-  lazy(async () => ({ default: (await loader())[name] as React.ComponentType }))
+  lazy(async () => {
+    try {
+      return { default: (await loader())[name] as React.ComponentType }
+    } catch (e) {
+      if (isChunkError(e) && reloadOnceForNewVersion()) return new Promise<never>(() => {})
+      throw e
+    }
+  })
 
 const ActivitiesPage = lazyPage(() => import('../features/activities/ActivitiesPage'), 'ActivitiesPage')
 const ActivityDetailPage = lazyPage(() => import('../features/activities/ActivityDetailPage'), 'ActivityDetailPage')
@@ -308,7 +318,12 @@ function GuidesRedirect() {
 }
 
 function S({ children }: { children: ReactNode }) {
-  return <Suspense fallback={<Spinner full />}>{children}</Suspense>
+  const { pathname } = useLocation()
+  return (
+    <ErrorBoundary resetKey={pathname}>
+      <Suspense fallback={<Spinner full />}>{children}</Suspense>
+    </ErrorBoundary>
+  )
 }
 
 /** Con sesión, la política se ve dentro de la app (con su menú); sin sesión, sola. */

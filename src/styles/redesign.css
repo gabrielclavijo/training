@@ -3645,3 +3645,15 @@ textarea {
   justify-self: center;
   min-height: 44px;
 }
+
+/* Pantalla que no cargó (versión nueva o error) */
+.error-screen {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-top: var(--space-4);
+}
+.error-screen h1 {
+  font-size: 1.375rem;
+  margin: 0;
+}

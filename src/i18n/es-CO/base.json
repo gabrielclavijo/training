@@ -143,7 +143,12 @@
     "notFoundTitle": "No encontramos esta página",
     "notFoundBody": "Puede que el enlace esté mal o que no tengas acceso a este contenido.",
     "goHome": "Ir al inicio",
-    "config": "La aplicación no está configurada: faltan los datos de conexión con Supabase. Revisa el README."
+    "config": "La aplicación no está configurada: faltan los datos de conexión con Supabase. Revisa el README.",
+    "updateTitle": "Hay una versión nueva de Entreno",
+    "updateBody": "Recarga la app para seguir con la versión actualizada. Tus datos no se pierden.",
+    "screenTitle": "Esta pantalla no cargó",
+    "screenBody": "Algo salió mal al abrirla. Recarga la app; si se repite, avísanos con una captura.",
+    "reload": "Recargar"
   },
   "auth": {
     "welcomeTitle": "Tus entrenamientos, en un solo lugar",
