@@ -1592,8 +1592,11 @@ html.has-sheet {
 }
 .cal-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
+  min-width: 0;
+  max-width: 100%;
 }
 .cal-title {
   margin: 0 4px;
@@ -3530,6 +3533,8 @@ textarea {
 /* «Tu plan de entreno» en Metas y Temporada */
 .plan-section {
   display: grid;
+  /* La columna nunca crece más que la pantalla (el contenido se ajusta) */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   margin-block: var(--space-4);
 }

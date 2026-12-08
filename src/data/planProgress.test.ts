@@ -3,13 +3,13 @@ import { planProgress, planStep, PlanStepError } from './planProgress'
 
 describe('carga del plan por pasos', () => {
   it('si un paso se demora más del máximo, falla diciendo cuál', async () => {
-    const err = await planStep('save', () => new Promise(() => {}), 30).catch((e) => e)
+    const err = (await planStep('save', () => new Promise(() => {}), 30).catch((e: unknown) => e)) as PlanStepError
     expect(err).toBeInstanceOf(PlanStepError)
     expect(err.step).toBe('save')
     expect(err.message).toBe('save: timeout')
   })
   it('si un paso falla, conserva el paso y el motivo', async () => {
-    const err = await planStep('data', () => Promise.reject(new Error('sin conexión'))).catch((e) => e)
+    const err = (await planStep('data', () => Promise.reject(new Error('sin conexión'))).catch((e: unknown) => e)) as PlanStepError
     expect(err.step).toBe('data')
     expect(err.message).toContain('sin conexión')
   })
