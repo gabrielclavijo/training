@@ -770,7 +770,7 @@ export class SupabaseRepo implements Repo {
     const plan = check(
       await this.sb
         .from('training_plans')
-        .insert({ reason: args.reason, inputs: { hash: args.inputsHash }, is_demo: args.isDemo })
+        .insert({ reason: planReasonForDb(args.reason), inputs: { hash: args.inputsHash }, is_demo: args.isDemo })
         .select('id')
         .single(),
     ) as Row
@@ -945,4 +945,14 @@ export class SupabaseRepo implements Repo {
 
 function toMealPlan(r: Row): MealPlan {
   return { id: r.id, weekStart: r.week_start, inputs: r.inputs, menu: r.menu, model: r.model, createdAt: r.created_at, updatedAt: r.updated_at ?? r.created_at }
+}
+
+/**
+ * Motivos que la tabla training_plans acepta. Los ajustes por lo que pasó
+ * (sesiones no hechas, más duro de lo planeado, sobrecarga) se guardan como
+ * «adaptation»; el motivo exacto queda en plan_changes.
+ */
+const PLAN_DB_REASONS = ['initial', 'goals_changed', 'pause', 'availability', 'weekly', 'adaptation', 'manual'] as const
+export function planReasonForDb(reason: string): (typeof PLAN_DB_REASONS)[number] {
+  return (PLAN_DB_REASONS as readonly string[]).includes(reason) ? (reason as (typeof PLAN_DB_REASONS)[number]) : 'adaptation'
 }
