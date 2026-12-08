@@ -160,7 +160,19 @@
     "medWarn": "La app no calcula un plan exacto para ti: no usamos zonas de pulso y cada sesión es solo una guía general. Guíate por el esfuerzo percibido (de 1 a 10) y ajusta el plan a mano según las recomendaciones de tu médico.",
     "injuryWarnTitle": "Lesión: este no es un plan de recuperación",
     "injuryWarn": "La app no calcula el plan exacto para volver después de una lesión. Las semanas de pausa y de regreso son una guía general: ajusta cada sesión a mano según las recomendaciones de tu fisioterapeuta o médico, y para si aparece dolor.",
-    "seeHealth": "Ver mis datos de salud"
+    "seeHealth": "Ver mis datos de salud",
+    "loadStep": {
+      "data": "Leyendo tus actividades, metas y plan",
+      "current": "Leyendo tu plan guardado",
+      "compute": "Calculando tu plan",
+      "save": "Guardando tu plan actualizado",
+      "reload": "Leyendo tu plan actualizado"
+    },
+    "loadSlow": "lleva {{s}} s",
+    "loadErrorTitle": "No pudimos cargar tu plan.",
+    "loadErrorBody": "Revisa tu conexión y toca «Reintentar». Si se repite, envíanos una captura de esta pantalla.",
+    "loadErrorDetail": "Detalle: {{detail}}",
+    "retry": "Reintentar"
   },
   "diagnosis": {
     "gaugeLabel": "Forma prevista para el evento: {{projected}} de {{target}} recomendada",

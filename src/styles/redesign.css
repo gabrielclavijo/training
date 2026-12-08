@@ -3657,3 +3657,12 @@ textarea {
   font-size: 1.375rem;
   margin: 0;
 }
+
+/* Plan cargando: paso actual */
+.plan-loading {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) 0;
+  text-align: center;
+}

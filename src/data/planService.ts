@@ -10,6 +10,7 @@ import { zoneSet, type ZoneSet } from '../core/planner/zones'
 import { goalEstimatedHours, goalTotals } from '../features/goals/goalUtils'
 import { loadsFor, physiologyOn, TIMEZONE, type ActivityWithLoad, takesHrMedication } from './analysis'
 import type { Repo } from './repo'
+import { planDone, planStep } from './planProgress'
 import type { Activity, CurrentPlan, Goal, HealthRecord, Pause, PhysiologyEntry, Profile, StoredSession } from './types'
 import { ageOn } from '../core/dates'
 
@@ -197,8 +198,26 @@ export async function refreshPlan(
   repo: Repo,
   opts: { health?: HealthRecord[]; isDemo?: boolean; reason?: ChangeReason } = {},
 ): Promise<{ plan: CurrentPlan; ctx: PlanContext; changed: boolean }> {
-  const ctx = await loadContext(repo, opts.health)
-  const current = await repo.getCurrentPlan()
+  // Datos y plan guardado en paralelo; cada paso con tiempo máximo (ver planProgress)
+  const [ctx, current] = await planStep('data', () => Promise.all([loadContext(repo, opts.health), repo.getCurrentPlan()]))
+  const result = await planStep('compute', () => computePlan(ctx, current, opts))
+  if (result.save) {
+    const save = result.save
+    await planStep('save', () => repo.savePlan(save))
+    const plan = await planStep('reload', () => repo.getCurrentPlan())
+    planDone()
+    return { plan, ctx, changed: true }
+  }
+  planDone()
+  return { plan: current, ctx, changed: false }
+}
+
+/** Calcula el plan nuevo y decide si hay que guardarlo (sin tocar la base de datos). */
+function computePlan(
+  ctx: PlanContext,
+  current: CurrentPlan,
+  opts: { isDemo?: boolean; reason?: ChangeReason },
+): { save: Parameters<Repo['savePlan']>[0] | null } {
   const today = ctx.today
   const fit = fitnessNow(ctx.loaded, today)
   const activeGoals = ctx.goals.filter((g) => g.status === 'active')
@@ -262,10 +281,9 @@ export async function refreshPlan(
     const changes: PlanChange[] = [{ reason, params: { ...(adjustment?.params ?? {}), weekLoad: out.weeks[0]?.targetLoad ?? 0 } }]
     if (adjustment && reason !== adjustment.reasons[0])
       for (const r of adjustment.reasons) if (r !== 'on_plan') changes.push({ reason: r, params: adjustment.params })
-    await repo.savePlan({ reason, inputsHash: hash, weeks: out.weeks, fromDay: today, changes, isDemo: Boolean(opts.isDemo) })
-    return { plan: await repo.getCurrentPlan(), ctx, changed: true }
+    return { save: { reason, inputsHash: hash, weeks: out.weeks, fromDay: today, changes, isDemo: Boolean(opts.isDemo) } }
   }
-  return { plan: current, ctx, changed: false }
+  return { save: null }
 }
 
 function isNewWeek(current: CurrentPlan, today: string) {

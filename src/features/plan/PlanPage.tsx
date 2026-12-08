@@ -10,24 +10,34 @@ import { InjuryNotice, LegalNotice, ZonesNotice } from './SessionView'
 import { TodayCard } from './TodayCard'
 import { PHASE_ICON, PlanCalendar } from './PlanCalendar'
 import { usePlan } from './usePlan'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { planProgress, PlanStepError } from '../../data/planProgress'
 import { PausesSection } from '../season/SeasonPage'
 
 const fmt = (d: string) => formatDate(`${d}T12:00:00Z`)
 
 export function PlanPage() {
   const { t } = useTranslation()
-  const { derived, isLoading, error } = usePlan()
+  const { derived, isLoading, error, refetch, isFetching } = usePlan()
 
   if (isLoading)
     return (
       <Page title={t('plan.title')}>
-        <Spinner full />
+        <PlanLoading />
       </Page>
     )
   if (error || !derived)
     return (
       <Page title={t('plan.title')}>
-        <Alert kind="error">{t('errors.generic')}</Alert>
+        <Alert kind="error">
+          <strong>{t('plan.loadErrorTitle')}</strong>{' '}
+          {error instanceof PlanStepError ? t(`plan.loadStep.${error.step}`) + '. ' : ''}
+          {t('plan.loadErrorBody')}
+        </Alert>
+        {error && <p className="muted small">{t('plan.loadErrorDetail', { detail: String((error as Error).message ?? error) })}</p>}
+        <button type="button" className="btn btn-primary" disabled={isFetching} onClick={() => void refetch()}>
+          {t('plan.retry')}
+        </button>
       </Page>
     )
   const { zones, ctx } = derived
@@ -137,5 +147,26 @@ function ChangesList() {
         ))}
       </ol>
     </section>
+  )
+}
+
+/** Mientras carga: en qué paso va (y, si tarda, que se nota que sigue trabajando). */
+function PlanLoading() {
+  const { t } = useTranslation()
+  const p = useSyncExternalStore(planProgress.subscribe, planProgress.get)
+  const [, tick] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 1000)
+    return () => clearInterval(id)
+  }, [])
+  const secs = p.step ? Math.floor((Date.now() - p.since) / 1000) : 0
+  return (
+    <div className="plan-loading">
+      <Spinner />
+      <p className="muted" aria-live="polite">
+        {p.step ? t(`plan.loadStep.${p.step}`) : t('common.loading')}
+        {secs >= 5 ? ` · ${t('plan.loadSlow', { s: secs })}` : ''}
+      </p>
+    </div>
   )
 }
